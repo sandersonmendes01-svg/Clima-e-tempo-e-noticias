@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget Clima Realista Premium - Plantão</title>
+    <style>
+        :root {
+            --widget-bg: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --footer-bg: rgba(0, 0, 0, 0.85);
+            --text-color: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f172a;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Container do Widget */
+        .widget-container {
+            width: 440px;
+            height: 290px;
+            background: var(--widget-bg);
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- EFEITO REALISTA DE NUVENS --- */
+        .clouds-environment {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cloud {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, rgba(240,240,240,0.5) 70%, rgba(200,200,200,0) 100%);
+            border-radius: 50%;
+            filter: blur(8px);
+            opacity: 0.65;
+        }
+
+        .cloud-bg {
+            width: 180px;
+            height: 80px;
+            top: 10px;
+            animation: moveClouds 35s linear infinite;
+        }
+
+        .cloud-fg {
+            width: 140px;
+            height: 60px;
+            top: 35px;
+            opacity: 0.45;
+            filter: blur(4px);
+            animation: moveClouds 20s linear infinite;
+        }
+
+        @keyframes moveClouds {
+            from { transform: translateX(460px); }
+            to { transform: translateX(-200px); }
+        }
+
+        /* --- CONTEÚDO DO CLIMA --- */
+        .weather-info {
+            position: relative;
+            z-index: 2;
+            padding: 24px 24px 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            color: var(--text-color);
+        }
+
+        .location-block h2 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .location-block p {
+            margin: 4px 0 0 0;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        }
+
+        .temp-block {
+            font-size: 56px;
+            font-weight: 700;
+            line-height: 1;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .temp-block span {
+            font-size: 30px;
+            font-weight: 400;
+            vertical-align: super;
+        }
+
+        /* --- BLOCO INFERIOR INTEGRADO --- */
+        .bottom-bar {
+            position: relative;
+            z-index: 3;
+            background: var(--footer-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Linha do Plantão de Notícias */
+        .news-footer {
+            padding: 12px 16px 8px 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .news-badge {
+            background: #e50914;
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-right: 12px;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 6px rgba(229, 9, 20, 0.4);
+        }
+
+        .news-ticker {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .news-ticker p {
+            margin: 0;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.95);
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 65s linear infinite; 
+        }
+
+        @keyframes marquee {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* Linha do Seletor de Municípios */
+        .selector-footer {
+            padding: 6px 16px 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .selector-label {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .widget-select {
+            background: #1e293b;
+            color: white;
+            border: 1px solid #475569;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            outline: none;
+            max-width: 200px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WIDGET INTEGRADO -->
+    <div class="widget-container">
+        
+        <!-- Nuvens realistas em CSS -->
+        <div class="clouds-environment">
+            <div class="cloud cloud-bg" style="animation-delay: -5s; scale: 1.2;"></div>
+            <div class="cloud cloud-bg" style="animation-delay: -20s; top: -10px; opacity: 0.4;"></div>
+            <div class="cloud cloud-fg" style="animation-delay: -10s;"></div>
+        </div>
+
+        <!-- Dados de Temperatura -->
+        <div class="weather-info">
+            <div class="location-block">
+                <h2 id="municipio">Carregando...</h2>
+                <p id="condicao">Buscando satélite...</p>
+            </div>
+            <div class="temp-block" id="temperatura">--<span>°</span></div>
+        </div>
+
+        <!-- Rodapé do Widget (Notícias e Controle) -->
+        <div class="bottom-bar">
+            
+            <!-- Letreiro de Notícias -->
+            <div class="news-footer">
+                <div class="news-badge">PLANTÃO</div>
+                <div class="news-ticker">
+                    <p id="noticia-texto">Sincronizando feeds de política, esportes, campeonatos e notícias locais...</p>
+                </div>
+            </div>
+
+            <!-- Seletor de Cidades -->
+            <div class="selector-footer">
+                <span class="selector-label">Município:</span>
+                <select id="regiaoSelect" class="widget-select">
+                    <option value="mogi">Mogi Guaçu - SP</option>
+                    <option value="saopaulo">São Paulo - SP</option>
+                    <option value="riodejaneiro">Rio de Janeiro - RJ</option>
+                    <option value="belohorizonte">Belo Horizonte - MG</option>
+                    <option value="brasilia">Brasília - DF</option>
+                </select>
+            </div>
+
+        </div>
+        
+    </div>
+
+<script>
+    // NOTÍCIAS GLOBAIS
+    const FEED_GLOBAL = [
+        "POLÍTICA: Congresso Nacional vota nova meta fiscal e reforma tributária entra em debate de urgência.",
+        "BRASILEIRÃO: Rodada de clássicos mexe com o topo da tabela; líderes se enfrentam neste domingo valendo a liderança.",
+        "CHAMPIONS LEAGUE: Sorteio define confrontos das quartas de final com promessa de vitória de gigantes europeus.",
+        "MUNDO: Cúpula internacional debate novos investimentos de transição energética para o próximo trimestre.",
+        "POLÍTICA INTERNACIONAL: Organizações assinam acordo de paz humanitária e cooperação alfandegária mútua.",
+        "FUTEBOL INTERNACIONAL: Janela de transferências europeia aquece com propostas bilionárias vindas de novos clubes."
+    ];
+
+    // BANCO DE DADOS DE REGIÕES
+    const REGIOES = {
+        mogi: {
+            nome: "Mogi Guaçu", lat: "-22.37", lon: "-46.94",
+            noticiasLocais: [
+                "MOGI GUAÇU: Prefeitura inicia mutirão de saúde e abre novos leitos na rede municipal.",
+                "ESPORTE LOCAL: Atlético Guaçuano empata fora de casa e mantém invencibilidade no campeonato regional."
+            ]
+        },
+        saopaulo: {
+            nome: "São Paulo", lat: "-23.55", lon: "-46.63",
+            noticiasLocais: [
+                "SÃO PAULO: Linha de Metrô recebe novos trens automatizados para diminuir tempo de espera.",
+                "ESPORTE SP: Clubes paulistas dominam convocação da Seleção Brasileira para os amistosos."
+            ]
+        },
+        riodejaneiro: {
+            nome: "Rio de Janeiro", lat: "-22.90", lon: "-43.17",
+            noticiasLocais: [
+                "RIO DE JANEIRO: Zona Portuária ganha novo polo gastronômico e cultural com incentivos fiscais.",
+                "ESPORTE RJ: Estádio do Maracanã passa por tratamento especial no gramado antes da final nacional."
+            ]
+        },
+        belohorizonte: {
+            nome: "Belo Horizonte", lat: "-19.92", lon: "-43.94",
+            noticiasLocais: [
+                "BELO HORIZONTE: Obras na bacia do Ribeirão Arrudas entram em fase de conclusão preventiva.",
+                "ESPORTE MG: Times mineiros confirmam liderança de grupo no campeonato continental de basquete."
+            ]
+        },
+        brasilia: {
+            nome: "Brasília", lat: "-15.78", lon: "-47.92",
+            noticiasLocais: [
+                "DISTRITO FEDERAL: Esplanada adota novos protocolos de segurança e monitoramento para eventos públicos.",
+                "ESPORTE DF: Autódromo Internacional recebe vistorias técnicas para sediar etapa de automobilismo nacional."
+            ]
+        }
+    };
+
+    const seletor = document.getElementById('regiaoSelect');
+    let intervaloAtualizacao = null;
+
+    async function atualizarWidget() {
+        const chaveRegiao = seletor.value;
+        const dadosLocal = REGIOES[chaveRegiao];
+
+        document.getElementById('municipio').innerText = dadosLocal.nome;
+        
+        // Só exibe o feedback visual caso o campo de temperatura esteja vazio por segurança
+        if (document.getElementById('temperatura').innerText === "--°") {
+            document.getElementById('condicao').innerText = "Atualizando...";
+        }
+
+        try {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${dadosLocal.lat}&longitude=${dadosLocal.lon}&current_weather=true`;
+            const resposta = await fetch(url);
+            const dados = await resposta.json();
+            
+            const temp = Math.round(dados.current_weather.temperature);
+            const codigoClima = dados.current_weather.weathercode;
+
+            let condicaoTexto = "Tempo Limpo";
+            if (codigoClima >= 1 && codigoClima <= 3) condicaoTexto = "Parcialmente Nublado";
+            else if (codigoClima >= 45 && codigoClima <= 48) condicaoTexto = "Névoa / Nevoeiro";
+            else if (codigoClima >= 51 && codigoClima <= 67) condicaoTexto = "Chuva Leve";
+            else if (codigoClima >= 80 && codigoClima <= 82) condicaoTexto = "Pancadas de Chuva";
+
+            document.getElementById('temperatura').innerHTML = `${temp}<span>°</span>`;
+            document.getElementById('condicao').innerText = condicaoTexto;
+
+        } catch (erro) {
+            document.getElementById('temperatura').innerHTML = "--<span>°</span>";
+            document.getElementById('condicao').innerText = "Erro de conexão";
+            console.error(erro);
+        }
+
+        const compiladoDeNoticias = [...dadosLocal.noticiasLocais, ...FEED_GLOBAL];
+        document.getElementById('noticia-texto').innerText = compiladoDeNoticias.join("   •   ");
+    }
+
+    // Configura o temporizador automático para rodar a cada 6 minutos (360000ms)
+    function iniciarTemporizador() {
+        if (intervaloAtualizacao) clearInterval(intervaloAtualizacao);
+        
+        intervaloAtualizacao = setInterval(() => {
+            console.log("Atualização automática de 6 minutos acionada.");
+            atualizarWidget();
+        }, 360000); 
+    }
+
+    // Gerencia a troca manual no seletor
+    seletor.addEventListener('change', () => {
+        atualizarWidget();
+        iniciarTemporizador(); // Reinicia a contagem dos 6 minutos para evitar conflito
+    });
+
+    // Execução inicial
+    atualizarWidget();
+    iniciarTemporizador();
+</script>
+</body>
+</html>
